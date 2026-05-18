@@ -1,0 +1,45 @@
+{
+  "realm": "internal",
+  "enabled": true,
+  "displayName": "internal",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
+  "users": [
+    {
+      "username": "user1",
+      "enabled": true,
+      "email": "user1@internal.local",
+      "firstName": "User",
+      "lastName": "One",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "mainrealm-broker",
+      "name": "MainRealm Identity Broker Client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "mainrealm-broker-secret-internal",
+      "redirectUris": [
+        "http://localhost:8081/realms/mainrealm/broker/internal/endpoint"
+      ],
+      "webOrigins": [
+        "http://localhost:8081"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": false
+    }
+  ]
+}
