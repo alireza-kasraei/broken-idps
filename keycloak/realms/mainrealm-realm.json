@@ -228,7 +228,7 @@
       "builtIn": false,
       "authenticationExecutions": [
         {
-          "authenticator": "idp-confirm-link",
+          "authenticator": "idp-confirm-override-link",
           "requirement": "REQUIRED",
           "priority": 10,
           "autheticatorFlow": false,
