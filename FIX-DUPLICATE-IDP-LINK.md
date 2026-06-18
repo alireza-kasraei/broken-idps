@@ -11,15 +11,13 @@ ModelDuplicateException: Duplicate resource error
   → duplicate key value violates unique constraint "constraint_40"
 ```
 
-## Solution Options
-
-### Option 1: Custom Authenticator SPI (keycloak-spi/)
+## Solution: Custom Authenticator SPI (`keycloak-spi/`)
 
 A custom authenticator (`idp-confirm-link-override`) runs **before** `idp-confirm-link`.
 It checks whether the user already has a federated identity from the incoming IDP and
 removes the stale link before the default flow tries to re-add it.
 
-**Flow structure (mainrealm-realm-option1.json):**
+**Flow structure:**
 
 ```
 Handle Existing Account
@@ -28,52 +26,29 @@ Handle Existing Account
   └── [REQUIRED] Account verification options
 ```
 
-**Deployment:**
+## Build & Run
+
+```bash
+# Build the SPI JAR
+cd keycloak-spi
+mvn clean package
+
+# Start everything (Postgres + Keycloak with the SPI and realm import)
+cd ..
+docker compose up -d
+```
+
+The `docker-compose.yml` mounts the built JAR into Keycloak's providers directory and
+imports the realm configs from `keycloak/realms/` automatically.
+
+## Manual Deployment (without Docker Compose)
 
 ```bash
 cd keycloak-spi
 mvn clean package
-# Copy the JAR into Keycloak's providers directory:
 cp target/idp-link-override-authenticator.jar /opt/keycloak/providers/
-# Rebuild Keycloak (if using Quarkus distribution):
 /opt/keycloak/bin/kc.sh build
 ```
 
-Then import `mainrealm-realm-option1.json` or manually add the step in the Admin Console.
-
----
-
-### Option 2: Built-in `idp-confirm-override-link` (no custom code)
-
-Keycloak (20+) ships with `idp-confirm-override-link` which is designed to handle the
-scenario where a link already exists. It prompts the user to confirm overriding the
-existing link.
-
-**Flow structure (mainrealm-realm-option2.json):**
-
-```
-Handle Existing Account
-  ├── [REQUIRED] idp-confirm-override-link   ← replaces idp-confirm-link
-  └── [REQUIRED] Account verification options
-```
-
-**Deployment:**
-
-Simply import `mainrealm-realm-option2.json` or change the step in the Keycloak Admin
-Console:
-
-1. Go to **Authentication → first broker login → User creation or linking → Handle Existing Account**
-2. Delete the `idp-confirm-link` execution
-3. Add execution → select `idp-confirm-override-link` → set to REQUIRED
-4. Ensure it's the first step (priority 10)
-
----
-
-## Trade-offs
-
-| Aspect | Option 1 (Custom SPI) | Option 2 (Built-in) |
-|--------|----------------------|---------------------|
-| Custom code | Yes (JAR to maintain) | No |
-| User interaction | Transparent (no prompt) | Shows override confirmation page |
-| Keycloak version | Any (SPI is portable) | 20+ required |
-| Risk | Must keep SPI in sync with KC upgrades | Relies on built-in behavior |
+Then add the `idp-confirm-link-override` execution as the first step in the
+"Handle Existing Account" subflow via the Admin Console.
